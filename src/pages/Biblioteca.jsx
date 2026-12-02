@@ -349,7 +349,7 @@ export default function Biblioteca() {
                   <button onClick={() => openDoc(doc)} disabled={!doc.file_uri} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 disabled:opacity-40">
                     <BookOpen className="w-3.5 h-3.5" /> Visualizar
                   </button>
-                  <button onClick={() => toggleOffline(doc)} className="inline-flex items-center text-xs text-slate-400 hover:text-emerald-400" title={isOffline ? "Remover cópia offline" : "Baixar para uso offline"}>
+                  <button onClick={() => toggleOffline(doc)} disabled={!doc.file_uri} className="inline-flex items-center text-xs text-slate-400 hover:text-emerald-400 disabled:opacity-40" title={isOffline ? "Remover cópia offline" : "Baixar para uso offline"}>
                     {isOffline ? <Download className="w-3.5 h-3.5 text-emerald-400" /> : <Download className="w-3.5 h-3.5" />}
                   </button>
                 </div>

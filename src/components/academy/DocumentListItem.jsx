@@ -11,6 +11,7 @@ export default function DocumentListItem({ doc, canEdit, onUpdated }) {
 
   const handleOpen = async (e) => {
     e.preventDefault();
+    if (!doc.file_uri) return;
     try {
       const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: doc.file_uri });
       window.open(signed_url, "_blank");
@@ -36,7 +37,7 @@ export default function DocumentListItem({ doc, canEdit, onUpdated }) {
     <>
       <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-700/30 border border-slate-700/40 hover:border-amber-500/40 transition-colors text-sm">
         <MediaThumb file_uri={doc.file_uri} file_type={doc.file_type} file_name={doc.file_name} />
-        <button onClick={handleOpen} className="min-w-0 flex-1 text-left">
+        <button onClick={handleOpen} disabled={!doc.file_uri} className="min-w-0 flex-1 text-left disabled:opacity-40">
           <span className="text-slate-300 truncate block hover:text-amber-300 transition-colors">{doc.title}</span>
           <AcademyApprovalBadge status={doc.approval_status} size="xs" />
         </button>

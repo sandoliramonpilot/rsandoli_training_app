@@ -200,7 +200,7 @@ export default function AulaAvionicos() {
                 </div>
                 <button
                   onClick={() => openDoc(doc)}
-                  disabled={loadingPdf === doc.id}
+                  disabled={loadingPdf === doc.id || !doc.file_uri}
                   className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 disabled:opacity-40"
                 >
                   {loadingPdf === doc.id

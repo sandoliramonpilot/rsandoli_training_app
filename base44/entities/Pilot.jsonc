@@ -262,7 +262,21 @@
     },
     "documents": {
       "type": "string",
-      "title": "Documentos (JSON)"
+      "title": "Documentos (JSON)",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "approval_status": {
       "type": "string",

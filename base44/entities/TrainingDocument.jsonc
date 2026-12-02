@@ -38,7 +38,21 @@
     },
     "file_uri": {
       "type": "string",
-      "title": "URI do arquivo privado"
+      "title": "URI do arquivo privado",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "file_name": {
       "type": "string",
