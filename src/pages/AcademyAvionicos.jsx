@@ -236,25 +236,6 @@ export default function AcademyAvionicos() {
                             </div>
                           </div>
                         </div>
-
-                              <label className="shrink-0 cursor-pointer">
-                                <input
-                                  type="file"
-                                  accept=".pdf,.pptx"
-                                  multiple
-                                  className="hidden"
-                                  onChange={(e) => handleUpload(lesson, Array.from(e.target.files || []))}
-                                  disabled={isUploading}
-                                />
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 border border-slate-700/60 hover:border-amber-500/40 hover:text-amber-300 transition-colors">
-                                  {isUploading
-                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    : <Upload className="w-3.5 h-3.5" />}
-                                  Anexar
-                                </span>
-                              </label>
-                            </div>
-                          </div>
                         );
                       })}
                     </div>
