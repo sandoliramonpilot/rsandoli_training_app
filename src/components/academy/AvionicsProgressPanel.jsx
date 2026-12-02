@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AW119_AVIONICS_SECTIONS } from "@/lib/aw119AvionicsData";
-import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress";
+import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress.js";
 import { Monitor, ChevronRight, BookOpen, CheckCircle2, Loader2, RefreshCw, } from "lucide-react";
 
 const ACCENT = {

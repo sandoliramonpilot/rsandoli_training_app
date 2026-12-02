@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useProfile } from "@/lib/ProfileContext";
 import BackToDashboard from "@/components/BackToDashboard";
 import { AW119_AVIONICS_SECTIONS } from "@/lib/aw119AvionicsData";
-import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress";
+import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress.js";
 import {
   ArrowLeft, Download, Loader2, RefreshCw, Search, CheckCircle2, Circle,
   AlertTriangle, BookOpen, Filter,

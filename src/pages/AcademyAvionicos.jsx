@@ -9,7 +9,7 @@ import {
   getAW119AvionicsSection,
   countSectionLessons,
 } from "@/lib/aw119AvionicsData";
-import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress";
+import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress.js";
 import {
   Monitor, ChevronRight, ChevronDown, ArrowLeft, Upload, FileText,
   Loader2, CheckCircle2, Circle, AlertTriangle, BookOpen, RotateCcw, BarChart3,
