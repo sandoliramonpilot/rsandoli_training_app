@@ -59,6 +59,7 @@ import Configuracoes from '@/pages/Configuracoes';
 import WeightBalance from '@/pages/WeightBalance';
 import AcademyAvionicos from '@/pages/AcademyAvionicos';
 import UpdatePrompt from '@/components/UpdatePrompt';
+import AcademyAvionicos from "@/pages/AcademyAvionicos";
 
 const PUBLIC_TRUST_PATHS = ["/sobre", "/contato", "/privacidade", "/termos"];
 
@@ -149,6 +150,7 @@ const AuthenticatedApp = () => {
         <Route path="/avisos-recomendacoes" element={<RequireModule moduleId="usuarios"><AvisosRecomendacoes /></RequireModule>} />
         <Route path="/matriz-permissoes" element={<RequireModule moduleId="usuarios"><MatrizPermissoes /></RequireModule>} />
         <Route path="/configuracoes" element={<Configuracoes />} />
+        <Route path="/academy/avionicos" element={<AcademyAvionicos />} />
       </Route>
 
       <Route path="*" element={<PageNotFound />} />
