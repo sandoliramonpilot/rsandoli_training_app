@@ -11,7 +11,7 @@ import {
 } from "@/lib/aw119AvionicsData";
 import {
   Monitor, ChevronRight, ChevronDown, ArrowLeft, Upload, FileText,
-  Loader2, X, CheckCircle2, AlertTriangle, BookOpen,
+  Loader2, CheckCircle2, Circle, AlertTriangle, BookOpen, RotateCcw, BarChart3,
 } from "lucide-react";
 
 const ACCENT = {
@@ -47,7 +47,32 @@ export default function AcademyAvionicos() {
       .catch(() => []);
     setDocs(list || []);
   };
-
+function SyncBadge({ syncing, onRefresh }) {
+  return (
+    <button
+      onClick={onRefresh}
+      disabled={syncing}
+      title={syncing ? "Sincronizando progresso…" : "Progresso sincronizado. Clique para atualizar."}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors ${
+        syncing
+          ? "border-sky-500/30 bg-sky-500/10 text-sky-300"
+          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+      }`}
+    >
+      {syncing ? (
+        <>
+          <Loader2 className="w-3 h-3 animate-spin" />
+          Sincronizando…
+        </>
+      ) : (
+        <>
+          <CheckCircle2 className="w-3 h-3" />
+          Sincronizado
+        </>
+      )}
+    </button>
+  );
+}
   React.useEffect(() => {
     if (isAW119) loadDocs();
   }, [isAW119, profileValue]);
@@ -119,7 +144,10 @@ export default function AcademyAvionicos() {
             Aulas teóricas dos sistemas de aviônicos do AW119 — IDU-680 e G-1000.
           </p>
         </div>
-        <BackToDashboard />
+        <div className="flex items-center gap-2">
+          <SyncBadge syncing={syncing} onRefresh={refresh} />
+          <BackToDashboard />
+        </div>
       </header>
 
       {!activeSection ? (
@@ -155,6 +183,14 @@ export default function AcademyAvionicos() {
       ) : (
         <>
           <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
+              <Link
+                to="/progresso-avionicos"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-300 transition-colors"
+              >
+                <BarChart3 className="w-3.5 h-3.5" /> Progresso detalhado
+              </Link>
+            </div>
             <button
               onClick={() => { setActiveSectionId(null); setOpenChapters({}); }}
               className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-amber-300"
