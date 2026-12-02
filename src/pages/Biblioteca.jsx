@@ -362,7 +362,7 @@ export default function Biblioteca() {
       {showUpload && <UploadModal aircraft={aircraft} onClose={() => setShowUpload(false)} onDone={load} />}
       {showDownloadUrl && <DownloadUrlModal aircraft={aircraft} onClose={() => setShowDownloadUrl(false)} onDone={load} />}
       {viewer?.type === "pdf" && <PdfViewer doc={viewer.doc} url={viewer.url} onClose={() => setViewer(null)} />}
-      {viewer?.type === "pptx" && <PptxViewer doc={viewer.doc} onClose={() => setViewer(null)} />}
+      {viewer?.type === "pptx" && <PdfViewer doc={viewer.doc} url={viewer.url} onClose={() => setViewer(null)} />
     </div>
   );
 }
