@@ -9,6 +9,7 @@ import {
   getAW119AvionicsSection,
   countSectionLessons,
 } from "@/lib/aw119AvionicsData";
+import { useAvionicsProgress } from "@/lib/aw119AvionicsProgress";
 import {
   Monitor, ChevronRight, ChevronDown, ArrowLeft, Upload, FileText,
   Loader2, CheckCircle2, Circle, AlertTriangle, BookOpen, RotateCcw, BarChart3,
@@ -38,6 +39,7 @@ export default function AcademyAvionicos() {
   const [docs, setDocs] = useState(null);
   const [uploading, setUploading] = useState(null);
   const [toast, setToast] = useState(null);
+  const { syncing, refresh } = useAvionicsProgress();
 
   const isAW119 = profileValue === "AW119";
 

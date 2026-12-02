@@ -1,197 +1,60 @@
-// Progresso de estudo das aulas de Aviônicos — AW119
-// Fonte de verdade: entidade AvionicsProgress (Base44).
-// Cache local em localStorage para resposta instantânea e uso offline.
+const lessons = (chapterId, titles) =>
+  titles.map((title, index) => ({
+    id: `${chapterId}_${String(index + 1).padStart(2, "0")}`,
+    order: index + 1,
+    title,
+  }));
 
-import { useCallback, useEffect, useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { AW119_AVIONICS_SECTIONS } from "@/lib/aw119AvionicsData";
+const chapter = (id, order, title, titles) => ({ id, order, title, lessons: lessons(id, titles) });
 
-const STORAGE_KEY = "aw119_avionics_progress_v1";
-const EVENT = "aw119-avionics-progress";
+export const AW119_AVIONICS_SECTIONS = [
+  {
+    id: "genesys_idu680",
+    name: "Genesys EFIS IDU-680",
+    shortName: "IDU-680",
+    description: "Sistema EFIS Genesys IDU-680 — Software 8.0K (Rotorcraft)",
+    sourceDoc: "64-000098-080K Rev A · dez/2019",
+    icon: "Monitor",
+    accent: "sky",
+    chapters: [
+      chapter("idu680_01", 1, "Introdução ao IDU-680", ["Filosofia pilot-centered e redução de carga de trabalho", "Layout do bezel: botões L1–L8 e R1–R8", "Os quatro encoders e o controle de brilho", "Porta USB e modo de manutenção em solo", "Como usar este guia e o RFMS"]),
+      chapter("idu680_02", 2, "Visão Geral do Sistema", ["Arquitetura e redundância entre IDUs", "Inicialização em solo: BIT, CRC e contagem de 2 minutos", "Inicialização em voo: QUICK START", "Modos Normal e Essential", "Monitores de fonte de dados e miscompare", "Convenções de cor e sistema de alertas"]),
+      chapter("idu680_03", 3, "Simbologia das Telas", ["PFD: layout Basic-T e elementos principais", "Fitas de velocidade e altitude, bugs e trend vectors", "HSI, CDI e VDI", "Flight Path Marker e Hover Vector", "Skyway (Highway in the Sky)", "Mapa móvel, modos de orientação e pan", "NAV LOG e página Hover", "Modo de atitude incomum (unusual attitude)"]),
+      chapter("idu680_04", 4, "Modos Reversionários", ["Os oito modos de falha (0 a 7)", "Tabela de status do PFD por modo", "Tabela de status do ND por modo", "Falha de GPS: LOI, LON, DR e VLON", "Falhas de ADC, AHRS, OAT e heading"]),
+      chapter("idu680_05", 5, "Funções de Menu e Procedimentos", ["Filosofia de menu: EXIT, BACK e tiles", "Menu FPL: criar, editar, ativar, reverter e excluir plano", "Menu ACTV: plano ativo, VNAV, HOLD, DELETE", "Menu INFO e OBS", "Menus HDG, ASEL e BUGS", "Menu NRST e Direct", "Menus Time, BARO e FAULTS", "Menus SET FUEL, PAGE e DCLTR", "Sincronização de menu entre telas"]),
+      chapter("idu680_06", 6, "Tutorial de Início Rápido", ["Power-up e ajuste de baro", "Criação de waypoint e ativação de plano", "Modo Essential e reversão entre PFD e MFD", "XFILL SYNC e sincronização piloto/copiloto"]),
+      chapter("idu680_07", 7, "Procedimentos IFR", ["Plano ativo e NAV LOG", "Sequenciamento de waypoints e fly-over vs fly-by", "Direct-To e descontinuidades", "Aproximações LNAV, LNAV/VNAV, LP e LPV", "RNP manual e automático", "Arcos DME, padrões de espera e procedure turns", "Aproximação perdida e curso para altitude"]),
+      chapter("idu680_08", 8, "TAWS — Terrain Awareness Warning System", ["HTAWS: funções e classes", "FLTA: envelope de busca e alertas", "GPWS Modos 1 e 2", "GPWS Modos 3, 4 e 5", "Inibições automáticas e manuais"]),
+      chapter("idu680_09", 9, "Apêndice e Operação Avançada", ["Traffic: TCAS-I, TCAS-II e TIS-A", "Remote Bugs Panel e WX-500", "Datalink e Weather Radar", "Video, Round Dials e ECBU", "Padrões SAR"]),
+    ],
+  },
+  {
+    id: "garmin_g1000",
+    name: "Garmin G-1000",
+    shortName: "G-1000",
+    description: "Garmin G1000H Integrated Flight Deck — AW119Kx",
+    sourceDoc: "190-01514-00 Rev A · mar/2013",
+    icon: "Monitor",
+    accent: "emerald",
+    chapters: [
+      chapter("g1000_01", 1, "Visão Geral do Sistema", ["Arquitetura e LRUs", "Controles do bezel do PFD", "Cartões SD e atualização de banco de dados", "Power-up e inicialização do AHRS", "Operação normal e reversionária", "Softkeys do PFD e do MFD"]),
+      chapter("g1000_02", 2, "Instrumentos de Voo", ["Indicador de velocidade e trend vector", "Indicador de atitude e slip/skid", "Altímetro, selected altitude e baro transition", "VSI, VDI, glideslope e glidepath", "HSI, CDI, bearing pointers e OBS", "Alertas de altitude, MDA/DH e radar altímetro"]),
+      chapter("g1000_03", 3, "Sistema de Indicação de Motor (EIS)", ["Página EIS no PFD", "Página Engine no MFD", "Parâmetros de motor e transmissão", "Combustível, elétrico e hidráulico"]),
+      chapter("g1000_04", 4, "COM/NAV/Transponder", ["Operação COM e sintonia manual", "Sintonia automática e espaçamento de frequência", "Operação NAV e identificação Morse", "GTX 33H Mode S: modos e código", "IDENT, código VFR e operação anormal"]),
+      chapter("g1000_05", 5, "Gerenciamento de Voo", ["Mapas: orientação, range, pan e auto zoom", "Waypoints: aeroportos, interseções, NDB, VOR e user", "Airspaces e alertas", "Direct-To e planejamento de voo", "Navegação vertical e altitude constraints", "Procedimentos, RAIM e navegação de plano"]),
+      chapter("g1000_06", 6, "Prevenção de Riscos (Hazard Avoidance)", ["SiriusXM Weather e produtos", "HTerrain Proximity e HTerrain-SVS", "HTAWS e Profile View", "TIS e Garmin GTS Traffic"]),
+      chapter("g1000_07", 7, "Recursos Adicionais", ["Synthetic Vision Technology (SVT)", "SafeTaxi, ChartView e FliteCharts", "Airport Directory, Scheduler e Flight Data Logging"]),
+    ],
+  },
+];
 
-// ---------- cache local ----------
-
-function readCache() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeCache(map) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-  } catch {}
-  window.dispatchEvent(new CustomEvent(EVENT));
-}
-
-// ---------- resolução de metadados ----------
-
-function resolveMeta(lessonId) {
-  for (const section of AW119_AVIONICS_SECTIONS) {
-    for (const chapter of section.chapters) {
-      if (chapter.lessons.some((l) => l.id === lessonId)) {
-        return { section_id: section.id, chapter_id: chapter.id };
-      }
-    }
-  }
-  return { section_id: null, chapter_id: null };
-}
-
-// ---------- backend ----------
-
-async function fetchRemote() {
-  const rows = await base44.entities.AvionicsProgress
-    .list("-studied_at", 500)
-    .catch(() => []);
-  const map = {};
-  for (const r of rows || []) {
-    if (r.studied && r.lesson_id) {
-      map[r.lesson_id] = { studied_at: r.studied_at || null };
-    }
-  }
-  return map;
-}
-
-async function findRemoteRow(lessonId) {
-  const res = await base44.entities.AvionicsProgress
-    .filter({ lesson_id: lessonId })
-    .catch(() => []);
-  const list = Array.isArray(res) ? res : res?.items || [];
-  return list[0] || null;
-}
-
-async function pushLesson(lessonId, studied) {
-  const row = await findRemoteRow(lessonId);
-
-  if (studied) {
-    const meta = resolveMeta(lessonId);
-    const payload = {
-      lesson_id: lessonId,
-      section_id: meta.section_id,
-      chapter_id: meta.chapter_id,
-      studied: true,
-      studied_at: new Date().toISOString(),
-    };
-    if (row) await base44.entities.AvionicsProgress.update(row.id, payload);
-    else await base44.entities.AvionicsProgress.create(payload);
-  } else if (row) {
-    await base44.entities.AvionicsProgress.delete(row.id);
-  }
-}
-
-// ---------- API pública ----------
-
-export async function markLessonStudied(lessonId, studied = true) {
-  const map = readCache();
-  if (studied) map[lessonId] = { studied_at: new Date().toISOString() };
-  else delete map[lessonId];
-  writeCache(map);
-
-  try {
-    await pushLesson(lessonId, studied);
-  } catch {
-    // Falha de rede: o cache local mantém o estado e o próximo refresh sincroniza.
-  }
-  return map;
-}
-
-export async function resetSectionProgress(section) {
-  const map = readCache();
-  const ids = [];
-  for (const chapter of section.chapters) {
-    for (const lesson of chapter.lessons) ids.push(lesson.id);
-  }
-  for (const id of ids) delete map[id];
-  writeCache(map);
-
-  try {
-    const res = await base44.entities.AvionicsProgress
-      .filter({ section_id: section.id })
-      .catch(() => []);
-    const list = Array.isArray(res) ? res : res?.items || [];
-    for (const r of list) {
-      await base44.entities.AvionicsProgress.delete(r.id).catch(() => {});
-    }
-  } catch {}
-
-  return map;
-}
-
-export function useAvionicsProgress() {
-  const [studiedMap, setStudiedMap] = useState(() => readCache());
-  const [syncing, setSyncing] = useState(false);
-
-  const refresh = useCallback(async () => {
-    setSyncing(true);
-    try {
-      const remote = await fetchRemote();
-      // O remoto prevalece; o cache cobre registros feitos offline ainda não enviados.
-      const merged = { ...readCache(), ...remote };
-      writeCache(merged);
-      setStudiedMap(merged);
-    } finally {
-      setSyncing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    refresh();
-    const handler = () => setStudiedMap(readCache());
-    window.addEventListener(EVENT, handler);
-    window.addEventListener("storage", handler);
-    return () => {
-      window.removeEventListener(EVENT, handler);
-      window.removeEventListener("storage", handler);
-    };
-  }, [refresh]);
-
-  const isStudied = useCallback(
-    (lessonId) => !!studiedMap[lessonId],
-    [studiedMap]
-  );
-
-  const mark = useCallback(async (lessonId, studied = true) => {
-    const next = await markLessonStudied(lessonId, studied);
-    setStudiedMap({ ...next });
-  }, []);
-
-  const sectionProgress = useCallback(
-    (section) => {
-      let total = 0;
-      let done = 0;
-      for (const chapter of section.chapters) {
-        for (const lesson of chapter.lessons) {
-          total += 1;
-          if (studiedMap[lesson.id]) done += 1;
-        }
-      }
-      return { total, done, percent: total ? Math.round((done / total) * 100) : 0 };
-    },
-    [studiedMap]
-  );
-
-  const chapterProgress = useCallback(
-    (chapter) => {
-      let done = 0;
-      for (const lesson of chapter.lessons) {
-        if (studiedMap[lesson.id]) done += 1;
-      }
-      const total = chapter.lessons.length;
-      return { total, done, percent: total ? Math.round((done / total) * 100) : 0 };
-    },
-    [studiedMap]
-  );
-
-  return {
-    studiedMap,
-    syncing,
-    refresh,
-    isStudied,
-    mark,
-    sectionProgress,
-    chapterProgress,
-  };
-}
+export const getAW119AvionicsSection = (id) => AW119_AVIONICS_SECTIONS.find((section) => section.id === id) || null;
+export const getAW119AvionicsChapter = (sectionId, chapterId) => getAW119AvionicsSection(sectionId)?.chapters.find((item) => item.id === chapterId) || null;
+export const countSectionLessons = (section) => section.chapters.reduce((sum, item) => sum + item.lessons.length, 0);
+export const findLesson = (sectionId, lessonId) => {
+  const section = getAW119AvionicsSection(sectionId);
+  if (!section) return null;
+  const chapter = section.chapters.find((item) => item.lessons.some((lesson) => lesson.id === lessonId));
+  const lesson = chapter?.lessons.find((item) => item.id === lessonId);
+  return lesson ? { section, chapter, lesson } : null;
+};
