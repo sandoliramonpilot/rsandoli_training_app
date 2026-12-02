@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -193,30 +194,48 @@ export default function AcademyAvionicos() {
                         const lessonDocs = docsByLesson[lesson.id] || [];
                         const isUploading = uploading === lesson.id;
                         return (
-                          <div key={lesson.id} className="px-5 py-3">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <p className="text-sm text-slate-200">
-                                  <span className="text-slate-500 text-xs mr-2">{lesson.order}.</span>
-                                  {lesson.title}
+                         <div key={lesson.id} className="px-5 py-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <Link
+                              to={`/academy/avionicos/${activeSection.id}/${lesson.id}`}
+                              className="min-w-0 group"
+                            >
+                              <p className="text-sm text-slate-200 group-hover:text-amber-300 transition-colors">
+                                <span className="text-slate-500 text-xs mr-2">{lesson.order}.</span>
+                                {lesson.title}
+                              </p>
+                              {lesson.objectives?.length > 0 && (
+                                <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
+                                  {lesson.objectives[0]}
                                 </p>
-                                {lessonDocs.length > 0 && (
-                                  <div className="flex flex-wrap gap-1.5 mt-2">
-                                    {lessonDocs.map((d) => (
-                                      <span
-                                        key={d.id}
-                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-slate-700/40 text-slate-300"
-                                      >
-                                        <FileText className="w-2.5 h-2.5" />
-                                        {d.file_name || d.title}
-                                        {d.approval_status === "approved" && (
-                                          <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
-                                        )}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
+                              )}
+                            </Link>
+
+                            <div className="shrink-0 flex items-center gap-2">
+                              {lessonDocs.length > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-slate-700/40 text-slate-300">
+                                  <FileText className="w-2.5 h-2.5" /> {lessonDocs.length}
+                                </span>
+                              )}
+                              <label className="cursor-pointer">
+                                <input
+                                  type="file"
+                                  accept=".pdf,.pptx"
+                                  multiple
+                                  className="hidden"
+                                  onChange={(e) => handleUpload(lesson, Array.from(e.target.files || []))}
+                                  disabled={uploading === lesson.id}
+                                />
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 border border-slate-700/60 hover:border-amber-500/40 hover:text-amber-300 transition-colors">
+                                  {uploading === lesson.id
+                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    : <Upload className="w-3.5 h-3.5" />}
+                                  Anexar
+                                </span>
+                              </label>
+                            </div>
+                          </div>
+                        </div>
 
                               <label className="shrink-0 cursor-pointer">
                                 <input
