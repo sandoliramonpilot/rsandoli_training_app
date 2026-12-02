@@ -41,20 +41,19 @@ export default function AulaAvionicos() {
 
   const openDoc = async (doc) => {
     if (!doc.file_uri) return;
-    if ((doc.file_name || "").toLowerCase().endsWith(".pptx")) {
-      flash("Material PPTX disponível apenas na Biblioteca.");
-      return;
-    }
-    setLoadingPdf(doc.id);
+    const isPptx = (doc.file_name || "").toLowerCase().endsWith(".pptx");
+
+    setLoadingDoc(doc.id);
     try {
       const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
         file_uri: doc.file_uri,
       });
-      setViewer({ doc, url: signed_url });
+      setViewer({ doc, url: signed_url, type: isPptx ? "pptx" : "pdf" });
+      if (!studied) mark(lessonId, true);
     } catch (err) {
       flash("Não foi possível abrir o documento.");
     } finally {
-      setLoadingPdf(null);
+      setLoadingDoc(null);
     }
   };
 
