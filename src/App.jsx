@@ -58,6 +58,7 @@ import Termos from '@/pages/Termos';
 import Configuracoes from '@/pages/Configuracoes';
 import WeightBalance from '@/pages/WeightBalance';
 import AcademyAvionicos from '@/pages/AcademyAvionicos';
+import ProgressoAvionicos from "@/pages/ProgressoAvionicos";
 import UpdatePrompt from '@/components/UpdatePrompt';
 import AulaAvionicos from "@/pages/AulaAvionicos";
 
@@ -143,7 +144,9 @@ const AuthenticatedApp = () => {
         <Route path="/simulados" element={<Simulados />} />
         <Route path="/usuarios" element={<RequireModule moduleId="usuarios"><Usuarios /></RequireModule>} />
         <Route path="/perfil" element={<MeuPerfil />} />
-        <Route path="/painel-progresso" element={<PainelProgresso />} />
+        <Route path="/academy/avionicos" element={<AcademyAvionicos />} />
+        <Route path="/academy/avionicos/:sectionId/:lessonId" element={<AulaAvionicos />} />
+        <Route path="/progresso-avionicos" element={<ProgressoAvionicos />} />
         <Route path="/marcos-projeto" element={<MarcosProjeto />} />
         <Route path="/aprovacoes-checklist" element={<RequireModule moduleId="usuarios"><AprovacoesChecklist /></RequireModule>} />
         <Route path="/controle-aprovacoes" element={<RequireModule moduleId="usuarios"><ControleAprovacoes /></RequireModule>} />
