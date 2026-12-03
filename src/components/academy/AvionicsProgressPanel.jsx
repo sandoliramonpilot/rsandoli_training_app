@@ -43,7 +43,7 @@ export default function AvionicsProgressPanel({ profileValue }) {
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-2">
           <Monitor className="w-4 h-4 text-amber-400" />
-          <h2 className="text-sm font-semibold text-slate-100">Progresso em Aviônicos</h2>
+          <h2 className="text-xs font-semibold text-slate-100">Progresso em Aviônicos</h2>
         </div>
 
         <div className="flex items-center gap-2">

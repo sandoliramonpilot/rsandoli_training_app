@@ -114,9 +114,6 @@ export default function Dashboard() {
       <AlertsPanel />
       <AvisosPanel />
 
-      {/* Progresso em Aviônicos — só renderiza no perfil AW119 */}
-      <AvionicsProgressPanel profileValue={profileValue} />
-
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s) => {
@@ -229,6 +226,9 @@ export default function Dashboard() {
               </ul>
             )}
           </Panel>
+
+          {/* Progresso em Aviônicos — só renderiza no perfil AW119 */}
+          <AvionicsProgressPanel profileValue={profileValue} />
 
           <Panel title="Situação da frota" to="/aircraft" linkLabel="Ver">
             <div className="space-y-3 py-1">
