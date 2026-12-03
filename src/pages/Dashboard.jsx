@@ -105,12 +105,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-xs uppercase tracking-widest text-amber-500 font-semibold">Painel do Piloto</p>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mt-1 bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">Controles e indicações</h1>
-        <p className="text-slate-400 mt-2 text-sm">Sistema integrado de treinamento, procedimentos e consulta operacional para helicópteros.</p>
-      </header>
-
       <AlertsPanel />
       <AvisosPanel />
 
@@ -229,6 +223,12 @@ export default function Dashboard() {
               </ul>
             )}
           </Panel>
+
+          <header>
+            <p className="text-xs uppercase tracking-widest text-amber-500 font-semibold">Painel do Piloto</p>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight mt-1 bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">Controles e indicações</h1>
+            <p className="text-slate-400 mt-2 text-sm">Sistema integrado de treinamento, procedimentos e consulta operacional para helicópteros.</p>
+          </header>
 
           <Panel title="Situação da frota" to="/aircraft" linkLabel="Ver">
             <div className="space-y-3 py-1">
