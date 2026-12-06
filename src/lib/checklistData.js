@@ -145,6 +145,7 @@ export const CHECKLIST_PHASES = [
       {
         category: "TESTE PRÉ-ACIONAMENTO",
         items: [
+          "Manete (twist-grip) — Verificar posição fechada (OFF)",
           "Acelerador do motor — OFF; verificar posições IDLE e FLT (seletor MAN/NOR em MAN, girar até MAX e retornar a FLT; retornar seletor a NOR; girar para IDLE e soltar até OFF). Nota: abaixo de -20°C a força necessária pode aumentar levemente",
           "Chave AWG — REGRADE ; verificar alerta sonoro 150ft",
           "Chave AWG — TEST (manter); verificar alertas sonoros e soltar",
@@ -182,6 +183,8 @@ export const CHECKLIST_PHASES = [
           "Chave de luzes de posição (POS) — Conforme necessário",
           "Chave IGN — AUTO",
           "Altímetro do PFD — Ajustar ao QNH local ou elevação de campo",
+          "Ajustar configurar rádio",
+          "Realizar fonia para autorização de acionamento (quando aplicável)",
           "Registrar horímetro inicial",
         ],
       },

@@ -344,3 +344,20 @@ export function licenseSituationAuto(license) {
   if (d <= 90) return "near_expiry";
   return "valid";
 }
+
+// Elegibilidade do piloto para atuar como Piloto em Comando em um checklist.
+// Bloqueia quando há habilitação vencida (em pilot.licenses) ou CMA vencido.
+export function pilotCommandEligibility(pilot) {
+  const reasons = [];
+  const cma = safeParse(pilot?.cma, null);
+  if (cmaStatus(cma).status === "expired") reasons.push("CMA vencido");
+  const licenses = safeParse(pilot?.licenses, []);
+  const expiredLic = (Array.isArray(licenses) ? licenses : []).find(
+    (l) => l && l.expiry && (daysUntil(l.expiry) ?? Infinity) < 0
+  );
+  if (expiredLic) {
+    const label = expiredLic.typeLabel || expiredLic.type || "Habilitação";
+    reasons.push(`Habilitação vencida: ${label}`);
+  }
+  return { eligible: reasons.length === 0, reasons };
+}

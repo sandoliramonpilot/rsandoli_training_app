@@ -136,7 +136,8 @@ export default function Checklist() {
     setStartedAt(Date.now());
     setCheckedByPhase({});
     setDiscrepanciesByPhase({});
-    setActivePhase(PHASES[0]?.id);
+    const firstId = data?.selectedPhaseIds?.length ? data.selectedPhaseIds[0] : PHASES[0]?.id;
+    setActivePhase(firstId);
     setShowStartFlow(false);
     // PONTO 5: reset do peso e balanceamento ao iniciar novo checklist
     setWeightBalanceStatus(null);
@@ -145,7 +146,7 @@ export default function Checklist() {
       startedAt: Date.now(),
       checkedByPhase: {},
       discrepanciesByPhase: {},
-      activePhase: PHASES[0]?.id,
+      activePhase: firstId,
       weightBalanceStatus: null,
     });
   };
@@ -186,10 +187,16 @@ export default function Checklist() {
     persistDraft({ activePhase: id });
   };
 
+  const activePhases = useMemo(() => {
+    const ids = setup?.selectedPhaseIds;
+    if (ids && ids.length) return PHASES.filter((p) => ids.includes(p.id));
+    return PHASES;
+  }, [PHASES, setup?.selectedPhaseIds]);
+
   // PONTO 3: progresso considera a fase customizada de peso e balanceamento
   const progressByPhase = useMemo(() => {
     const map = {};
-    PHASES.forEach((p) => {
+    activePhases.forEach((p) => {
       if (p.isCustom === "weightBalance") {
         const ok = weightBalanceStatus?.ok === true;
         map[p.id] = { total: 1, done: ok ? 1 : 0 };
@@ -200,9 +207,9 @@ export default function Checklist() {
       map[p.id] = { total, done };
     });
     return map;
-  }, [checkedByPhase, PHASES, weightBalanceStatus]);
+  }, [checkedByPhase, activePhases, weightBalanceStatus]);
 
-  const currentPhase = PHASES.find((p) => p.id === activePhase) || PHASES[0];
+  const currentPhase = activePhases.find((p) => p.id === activePhase) || activePhases[0];
 
   const flatSections = useMemo(() => {
     let idx = -1;
@@ -217,12 +224,12 @@ export default function Checklist() {
       .filter((s) => s.items.length > 0);
   }, [currentPhase, query]);
 
-  const isLastPhase = activePhase === PHASES[PHASES.length - 1].id;
+  const isLastPhase = activePhase === activePhases[activePhases.length - 1].id;
 
   // PONTO 4: pendências incluem a fase de peso e balanceamento
   const pendingItems = useMemo(() => {
     const list = [];
-    PHASES.forEach((p) => {
+    activePhases.forEach((p) => {
       if (p.isCustom === "weightBalance") {
         if (weightBalanceStatus?.ok !== true) {
           list.push({
@@ -247,7 +254,7 @@ export default function Checklist() {
       });
     });
     return list;
-  }, [checkedByPhase, PHASES, weightBalanceStatus]);
+  }, [checkedByPhase, activePhases, weightBalanceStatus]);
 
   const finalize = async (justifications) => {
     const phasesProgress = {};
@@ -272,7 +279,7 @@ export default function Checklist() {
       };
     }
 
-    PHASES.forEach((p) => {
+    activePhases.forEach((p) => {
       if (p.isCustom === "weightBalance") {
         phasesProgress[p.id] = {
           items: [],
@@ -475,7 +482,7 @@ export default function Checklist() {
       {view === "history" ? (
         <ChecklistHistoryList records={records} onView={setViewingRecord} onDuplicate={duplicateRecord} onToggleFavorite={toggleFavorite} />
       ) : showStartFlow ? (
-        <StartChecklistFlow aircraft={aircraft} onCancel={() => setShowStartFlow(false)} onStart={startSetup} />
+        <StartChecklistFlow aircraft={aircraft} phases={PHASES} onCancel={() => setShowStartFlow(false)} onStart={startSetup} />
       ) : !setup && reviewFase ? (
         <ChecklistReviewMode
           phases={PHASES}
@@ -510,7 +517,7 @@ export default function Checklist() {
           </div>
 
           <ChecklistPhaseTabs
-            phases={PHASES}
+            phases={activePhases}
             activeId={activePhase}
             progressByPhase={progressByPhase}
             onSelect={selectPhase}
