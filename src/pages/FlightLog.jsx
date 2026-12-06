@@ -164,6 +164,9 @@ export default function FlightLog() {
     if (!confirm("Excluir este registro de voo?")) return;
     await base44.entities.FlightLog.delete(f.id);
     await load();
+    if (f.aircraft_id) {
+      await base44.functions.invoke("syncAircraftHours", { aircraft_ids: [f.aircraft_id] }).catch(() => {});
+    }
   };
 
   if (!flights) {
@@ -296,10 +299,20 @@ export default function FlightLog() {
           onSubmit={async (payload) => {
             setSaving(true);
             try {
-              if (editing) await base44.entities.FlightLog.update(editing.id, payload);
-              else await base44.entities.FlightLog.create({ ...payload, aircraftProfile: profileValue });
+              const ids = new Set();
+              if (editing) {
+                await base44.entities.FlightLog.update(editing.id, { ...payload, hours_eligible: editing.hours_eligible ?? false });
+                if (editing.aircraft_id) ids.add(editing.aircraft_id);
+                if (payload.aircraft_id) ids.add(payload.aircraft_id);
+              } else {
+                await base44.entities.FlightLog.create({ ...payload, hours_eligible: true, aircraftProfile: profileValue });
+                if (payload.aircraft_id) ids.add(payload.aircraft_id);
+              }
               setShowForm(false);
               await load();
+              if (ids.size) {
+                await base44.functions.invoke("syncAircraftHours", { aircraft_ids: [...ids] }).catch(() => {});
+              }
             } catch (err) {
               alert(err?.response?.data?.error || err?.data?.error || err.message || "Erro ao salvar voo.");
             } finally {

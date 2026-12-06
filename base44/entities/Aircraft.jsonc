@@ -27,6 +27,11 @@
       "title": "Modelo",
       "description": "Ex: Bell 206, Robinson R44, AS350 \u00c9cureuil"
     },
+    "serial_number": {
+      "type": "string",
+      "title": "N\u00ba de S\u00e9rie",
+      "description": "N\u00famero de s\u00e9rie do fabricante"
+    },
     "manufacturer": {
       "type": "string",
       "title": "Fabricante"
@@ -45,10 +50,20 @@
       "title": "Total de horas de voo",
       "default": 0
     },
+    "baseline_total_hours": {
+      "type": "number",
+      "title": "Horas de voo iniciais (baseline)",
+      "description": "Total de horas de voo anterior \u00e0 sincroniza\u00e7\u00e3o com o Di\u00e1rio de Bordo. Capturado automaticamente na primeira sincroniza\u00e7\u00e3o."
+    },
     "total_mnt_hours": {
       "type": "number",
       "title": "Total de horas MNT",
       "default": 0
+    },
+    "baseline_total_mnt_hours": {
+      "type": "number",
+      "title": "Horas MNT iniciais (baseline)",
+      "description": "Total de horas MNT anterior \u00e0 sincroniza\u00e7\u00e3o com o Di\u00e1rio de Bordo. Capturado automaticamente na primeira sincroniza\u00e7\u00e3o."
     },
     "color": {
       "type": "string",

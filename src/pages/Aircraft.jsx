@@ -23,6 +23,7 @@ const emptyForm = {
   registration: "",
   callsign: "",
   model: "",
+  serial_number: "",
   manufacturer: "",
   operator_name: "",
   year: "",
@@ -71,6 +72,7 @@ export default function Aircraft() {
       registration: a.registration || "",
       callsign: a.callsign || "",
       model: a.model || "",
+      serial_number: a.serial_number || "",
       manufacturer: a.manufacturer || "",
       operator_name: a.operator_name || "",
       year: a.year ?? "",
@@ -219,6 +221,7 @@ export default function Aircraft() {
                       )}
                     </div>
                     <p className="text-sm text-slate-500 mt-2">{a.model || "—"}</p>
+                    {a.serial_number && <p className="text-xs text-slate-400 mt-0.5">Série: {a.serial_number}</p>}
                     {a.operator_name && <p className="text-xs text-slate-600 mt-0.5 font-medium">Operador: {a.operator_name}</p>}
                     {a.manufacturer && <p className="text-xs text-slate-400 mt-0.5">{a.manufacturer}{a.year ? ` · ${a.year}` : ""}</p>}
                   </div>
@@ -310,6 +313,9 @@ function AircraftForm({ form, editing, saving, onField, onClose, onSave }) {
             <Field label="Fabricante">
               <input value={form.manufacturer} onChange={(e) => onField("manufacturer", e.target.value)} className={inputCls} placeholder="Robinson" />
             </Field>
+            <Field label="Nº de Série">
+              <input value={form.serial_number} onChange={(e) => onField("serial_number", e.target.value)} className={inputCls} placeholder="Ex.: 4123" />
+            </Field>
             <Field label="Operador">
               <input value={form.operator_name} onChange={(e) => onField("operator_name", e.target.value)} className={inputCls} placeholder="Nome do operador" />
             </Field>
@@ -324,6 +330,7 @@ function AircraftForm({ form, editing, saving, onField, onClose, onSave }) {
                 <input type="number" step="0.1" min="0" value={form.total_mnt_hours} onChange={(e) => onField("total_mnt_hours", e.target.value)} className={inputCls} placeholder="Manutenção" />
               </Field>
             </div>
+            <p className="text-[11px] text-slate-500 sm:col-span-2">Os totais são atualizados automaticamente a partir dos horímetros do Diário de Bordo.</p>
             <Field label="Cor">
               <input value={form.color} onChange={(e) => onField("color", e.target.value)} className={inputCls} placeholder="Ex: Branca e vermelha" />
             </Field>
