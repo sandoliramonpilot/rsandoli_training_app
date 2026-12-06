@@ -345,6 +345,34 @@ export function licenseSituationAuto(license) {
   return "valid";
 }
 
+// Trigrama — identificador de até três letras (iniciais do nome e sobrenomes).
+// Ignora partículas comuns (de, da, dos, e, etc.). Determinístico; colisões são
+// distinguidas na lista pelo nome completo, sem alterar o trigrama.
+const NAME_PARTICLES = new Set([
+  "de", "da", "das", "dos", "do", "di", "du", "del", "della", "delle", "dello",
+  "e", "y", "von", "van", "der", "den", "ten", "la", "el", "lo", "le",
+]);
+
+export function generateTrigrama(fullName) {
+  if (!fullName) return "";
+  const significant = fullName
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/['’`]/g, ""))
+    .filter((w) => w.length > 0 && !NAME_PARTICLES.has(w.toLowerCase()));
+  if (significant.length === 0) return "";
+  let picked;
+  if (significant.length <= 3) {
+    picked = significant;
+  } else {
+    picked = [significant[0], significant[significant.length - 2], significant[significant.length - 1]];
+  }
+  return picked
+    .map((w) => (w[0] || "").toUpperCase())
+    .join("")
+    .slice(0, 3);
+}
+
 // Elegibilidade do piloto para atuar como Piloto em Comando em um checklist.
 // Bloqueia quando há habilitação vencida (em pilot.licenses) ou CMA vencido.
 export function pilotCommandEligibility(pilot) {

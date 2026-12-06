@@ -29,6 +29,7 @@ export default function Pilotos() {
   const [fBase, setFBase] = useState("all");
   const [fStatus, setFStatus] = useState("all");
   const [fExpiry, setFExpiry] = useState("all");
+  const [fTrigrama, setFTrigrama] = useState("");
   const [sortBy, setSortBy] = useState("name");
   const [activeCard, setActiveCard] = useState(null);
 
@@ -66,6 +67,10 @@ export default function Pilotos() {
     if (fRole !== "all") list = list.filter((p) => p.role === fRole);
     if (fBase !== "all") list = list.filter((p) => p.base === fBase);
     if (fStatus !== "all") list = list.filter((p) => p.registration_status === fStatus);
+    if (fTrigrama.trim()) {
+      const t = fTrigrama.trim().toUpperCase();
+      list = list.filter((p) => (p.trigrama || "").toUpperCase().includes(t));
+    }
     if (activeCard) list = applyCardFilter(list, activeCard);
     if (fExpiry !== "all") {
       list = list.filter((p) => {
@@ -79,7 +84,7 @@ export default function Pilotos() {
       });
     }
     const q = query.trim().toLowerCase();
-    if (q) list = list.filter((p) => [p.full_name, p.war_name, p.registration, p.anac_code, p.email].filter(Boolean).join(" ").toLowerCase().includes(q));
+    if (q) list = list.filter((p) => [p.full_name, p.war_name, p.registration, p.anac_code, p.email, p.trigrama].filter(Boolean).join(" ").toLowerCase().includes(q));
     list.sort((a, b) => {
       if (sortBy === "expiry") {
         const ea = nextCriticalExpiry(a)?.days ?? 9999;
@@ -94,7 +99,7 @@ export default function Pilotos() {
       return (a.full_name || "").localeCompare(b.full_name || "");
     });
     return list;
-  }, [pilots, fRole, fBase, fStatus, fExpiry, query, sortBy, activeCard]);
+  }, [pilots, fRole, fBase, fStatus, fExpiry, fTrigrama, query, sortBy, activeCard]);
 
   const indicators = useMemo(() => {
     if (!pilots) return null;
@@ -192,7 +197,7 @@ export default function Pilotos() {
           )}
 
           {/* Filters + search */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <div className="relative lg:col-span-2">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
@@ -205,6 +210,14 @@ export default function Pilotos() {
             <Select value={fRole} onChange={setFRole} options={[{ v: "all", l: "Todas funções" }, ...Object.entries(ROLE_LABELS).map(([v, l]) => ({ v, l }))]} />
             <Select value={fBase} onChange={setFBase} options={[{ v: "all", l: "Todas bases" }, ...bases.map((b) => ({ v: b, l: b }))]} />
             <Select value={fStatus} onChange={setFStatus} options={[{ v: "all", l: "Todas situações" }, ...Object.entries(REGISTRATION_STATUS_LABELS).map(([v, l]) => ({ v, l }))]} />
+            <div className="relative">
+              <input
+                value={fTrigrama}
+                onChange={(e) => setFTrigrama(e.target.value)}
+                placeholder="Trigrama"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#1A1D25] border border-slate-700/60 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/50 uppercase"
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -258,7 +271,12 @@ export default function Pilotos() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="font-semibold text-slate-100 truncate">{p.full_name}</h3>
-                          {p.is_master && <BadgeCheck className="w-4 h-4 text-amber-400 shrink-0" />}
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {p.trigrama && (
+                              <span className="text-[10px] font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30" title="Trigrama">{p.trigrama}</span>
+                            )}
+                            {p.is_master && <BadgeCheck className="w-4 h-4 text-amber-400" />}
+                          </div>
                         </div>
                         <p className="text-xs text-amber-400/90 font-medium">{ROLE_LABELS[p.role] || p.role}</p>
                         <p className="text-[11px] text-slate-500 mt-1 truncate">

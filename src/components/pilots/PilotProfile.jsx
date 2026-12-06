@@ -7,7 +7,7 @@ import {
   CMA_CLASSES, AIRCRAFT_MODELS, ENDORSEMENT_FUNCTIONS, ENDORSEMENT_SITUATIONS,
   DOC_CATEGORIES,
   safeParse, maskCPF, maskRG, collectExpiries, cmaStatus, daysUntil,
-  EXPIRY_COLORS,
+  EXPIRY_COLORS, generateTrigrama,
 } from "@/lib/pilotUtils";
 import PilotLicensesSection from "@/components/pilots/PilotLicensesSection";
 import {
@@ -64,6 +64,9 @@ export default function PilotProfile({ pilot, me, isManager, onBack, onRefresh }
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-2xl font-bold text-slate-100">{fromList.full_name}</h2>
+            {fromList.trigrama && (
+              <span className="text-xs font-bold tracking-widest px-2 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30" title="Trigrama">{fromList.trigrama}</span>
+            )}
             {fromList.war_name && <span className="text-sm text-amber-400/80">"{fromList.war_name}"</span>}
             {fromList.is_master && (
               <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Master</span>
@@ -111,7 +114,7 @@ export default function PilotProfile({ pilot, me, isManager, onBack, onRefresh }
       </div>
 
       <div className="bg-[#1A1D25] rounded-2xl border border-slate-700/60 p-5">
-        {tab === "visao" && <TabVisao pilot={fromList} />}
+        {tab === "visao" && <TabVisao pilot={fromList} isManager={isManager} editing={editing} onSaved={onRefresh} />}
         {tab === "pessoais" && <TabPessoais pilot={fromList} isManager={isManager} editing={editing} setEditing={setEditing} onSaved={onRefresh} />}
         {tab === "operacionais" && <TabOperacionais pilot={fromList} isManager={isManager} editing={editing} setEditing={setEditing} onSaved={onRefresh} />}
         {tab === "funcoes" && <TabFuncoes pilot={fromList} isManager={isManager} onSaved={onRefresh} />}
@@ -184,14 +187,18 @@ async function openFile(file_uri) {
 }
 
 // ---- TAB: Visão Geral ----
-function TabVisao({ pilot }) {
+function TabVisao({ pilot, isManager, editing, onSaved }) {
   const expiries = collectExpiries(pilot);
+  if (editing && isManager) {
+    return <EditVisao pilot={pilot} expiries={expiries} onSaved={onSaved} />;
+  }
   const cma = safeParse(pilot.cma, null);
   const cmaSt = cmaStatus(cma);
   const nextExp = expiries.length > 0 ? expiries[0] : null;
   return (
     <div className="space-y-5">
       <Grid rows={[
+        ["Trigrama", pilot.trigrama],
         ["Função principal", ROLE_LABELS[pilot.role] || pilot.role],
         ["Base operacional", pilot.base],
         ["Unidade", pilot.unit],
@@ -225,6 +232,62 @@ function TabVisao({ pilot }) {
         </div>
       )}
     </div>
+  );
+}
+
+function EditVisao({ pilot, expiries, onSaved }) {
+  const [f, setF] = useState(() => ({
+    role: pilot.role || "copilot",
+    base: pilot.base || "",
+    unit: pilot.unit || "",
+    organization: pilot.organization || pilot.company || "",
+    anac_code: pilot.anac_code || "",
+    registration: pilot.registration || "",
+    registration_status: pilot.registration_status || "active",
+  }));
+  const [saving, setSaving] = useState(false);
+  const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const submit = async (e) => {
+    e.preventDefault(); setSaving(true);
+    try {
+      const patch = {};
+      Object.entries(f).forEach(([k, v]) => { if (v !== undefined) patch[k] = v === "" ? null : v; });
+      await base44.entities.Pilot.update(pilot.id, patch);
+      onSaved();
+    } catch (err) {
+      alert(err?.response?.data?.error || err?.data?.error || err.message || "Erro ao salvar piloto.");
+    } finally { setSaving(false); }
+  };
+  const nextExp = expiries.length > 0 ? expiries[0] : null;
+  const cmaSt = cmaStatus(safeParse(pilot.cma, null));
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <Field label="Trigrama">
+          <input className={`${inputCls} opacity-70`} value={pilot.trigrama || generateTrigrama(pilot.full_name)} readOnly title="Gerado automaticamente a partir do nome" />
+        </Field>
+        <Field label="Função principal">
+          <select className={inputCls} value={f.role} onChange={set("role")}>
+            {Object.entries(ROLE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </Field>
+        <Field label="Base operacional"><input className={inputCls} value={f.base} onChange={set("base")} /></Field>
+        <Field label="Unidade"><input className={inputCls} value={f.unit} onChange={set("unit")} /></Field>
+        <Field label="Organização"><input className={inputCls} value={f.organization} onChange={set("organization")} /></Field>
+        <Field label="CANAC"><input className={inputCls} value={f.anac_code} onChange={set("anac_code")} /></Field>
+        <Field label="#CANAC/CPF"><input className={inputCls} value={f.registration} onChange={set("registration")} /></Field>
+        <Field label="Situação cadastral">
+          <select className={inputCls} value={f.registration_status} onChange={set("registration_status")}>
+            {Object.entries(REGISTRATION_STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </Field>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700/40">
+        <Field label="Próximo vencimento"><input className={`${inputCls} opacity-70`} readOnly value={nextExp ? `${nextExp.kind}: ${fmtDate(nextExp.date)}` : "—"} /></Field>
+        <Field label="Situação do CMA"><input className={`${inputCls} opacity-70`} readOnly value={cmaSt.label} /></Field>
+      </div>
+      <FormActions saving={saving} onCancel={null} />
+    </form>
   );
 }
 
@@ -274,6 +337,10 @@ function EditPessoais({ pilot, onCancel, onSaved }) {
     try {
       const patch = {};
       Object.entries(f).forEach(([k, v]) => { if (v !== undefined) patch[k] = v === "" ? null : v; });
+      // Regenera o trigrama quando o nome é alterado.
+      if (f.full_name && f.full_name.trim() !== (pilot.full_name || "").trim()) {
+        patch.trigrama = generateTrigrama(f.full_name);
+      }
       await base44.entities.Pilot.update(pilot.id, patch);
       onSaved(); onCancel();
     } catch (err) {

@@ -5,7 +5,7 @@ import {
   CERTIFICATE_TYPES, CERTIFICATE_SITUATIONS, CMA_CLASSES, AIRCRAFT_MODELS,
   ENDORSEMENT_HABILITATION_TYPES, ENDORSEMENT_FUNCTIONS, ENDORSEMENT_SITUATIONS,
   DOC_CATEGORIES, HOURS_FIELDS, HOURS_SOURCES, REGISTRATION_STATUS_LABELS,
-  REGISTRATION_STATUS_STYLES, safeParse, maskCPF,
+  REGISTRATION_STATUS_STYLES, safeParse, maskCPF, generateTrigrama,
 } from "@/lib/pilotUtils";
 import {
   X, ChevronLeft, ChevronRight, Check, Loader2, Search, Link2, UserPlus,
@@ -123,6 +123,7 @@ export default function NewPilotForm({ me, onClose, onDone }) {
         aircraft_endorsements: data.aircraft_endorsements.length ? JSON.stringify(data.aircraft_endorsements) : undefined,
         documents: data.documents.length ? JSON.stringify(data.documents) : undefined,
         role_secondary: data.role_secondary.length ? JSON.stringify(data.role_secondary) : undefined,
+        trigrama: generateTrigrama(data.full_name),
         approval_status: "pending",
       };
       // Remove undefined
@@ -785,6 +786,7 @@ function StepRevisao({ data }) {
         <div>
           <p className="text-xs font-semibold text-amber-400/80 uppercase tracking-wider mb-2">Identificação</p>
           <Row label="Nome" value={data.full_name} />
+          <Row label="Trigrama" value={generateTrigrama(data.full_name)} />
           <Row label="Nome de guerra" value={data.war_name} />
           <Row label="CPF" value={data.cpf ? maskCPF(data.cpf) : "—"} />
           <Row label="CANAC" value={data.anac_code} />

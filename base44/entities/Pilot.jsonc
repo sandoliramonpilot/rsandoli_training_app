@@ -20,6 +20,11 @@
       "type": "string",
       "title": "Nome de guerra"
     },
+    "trigrama": {
+      "type": "string",
+      "title": "Trigrama",
+      "description": "Identificador de tr\u00eas letras gerado a partir do nome e sobrenomes."
+    },
     "photo_uri": {
       "type": "string",
       "title": "URI da foto (privada)"
