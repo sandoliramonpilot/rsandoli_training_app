@@ -4,10 +4,11 @@ import { can } from "@/lib/accessControl";
 import BackToDashboard from "@/components/BackToDashboard";
 import NewPilotForm from "@/components/pilots/NewPilotForm";
 import PilotProfile from "@/components/pilots/PilotProfile";
+import { openPilotReportPDF } from "@/lib/pilotReport";
 import {
   Search, Plus, Users, ChevronLeft, Hourglass, AlertTriangle,
   CheckCircle2, Clock, HeartPulse, ShieldCheck, FileWarning, X,
-  Loader2, BadgeCheck,
+  Loader2, BadgeCheck, FileDown,
 } from "lucide-react";
 import {
   ROLE_LABELS, REGISTRATION_STATUS_LABELS, REGISTRATION_STATUS_STYLES,
@@ -32,6 +33,7 @@ export default function Pilotos() {
   const [fTrigrama, setFTrigrama] = useState("");
   const [sortBy, setSortBy] = useState("name");
   const [activeCard, setActiveCard] = useState(null);
+  const [reportLoading, setReportLoading] = useState(false);
 
   const isManager = can(me, "pilotos", "editar");
 
@@ -147,6 +149,15 @@ export default function Pilotos() {
         </div>
         <div className="flex gap-2 flex-wrap">
           <BackToDashboard />
+          {isManager && (
+            <button
+              onClick={async () => { setReportLoading(true); try { await openPilotReportPDF(); } finally { setReportLoading(false); } }}
+              disabled={reportLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-700 text-slate-200 hover:border-amber-500/40 hover:text-amber-300 transition-colors disabled:opacity-50"
+            >
+              {reportLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />} Gerar PDF
+            </button>
+          )}
           {isManager && (
             <button
               onClick={() => setShowApprovals(true)}

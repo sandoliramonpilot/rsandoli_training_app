@@ -93,7 +93,7 @@ export default function PilotProfile({ pilot, me, isManager, onBack, onRefresh }
         </div>
         {isManager && (
           <button onClick={() => setEditing(editing ? null : "pessoais")} className="self-start px-4 py-2 rounded-lg text-sm font-medium border border-slate-700 text-slate-200 hover:border-amber-500/40 hover:text-amber-300">
-            {editing ? "Concluir" : "Editar"}
+            {editing ? "Concluir" : "Editar Perfil"}
           </button>
         )}
       </div>
@@ -237,6 +237,7 @@ function TabVisao({ pilot, isManager, editing, onSaved }) {
 
 function EditVisao({ pilot, expiries, onSaved }) {
   const [f, setF] = useState(() => ({
+    trigrama: pilot.trigrama || generateTrigrama(pilot.full_name),
     role: pilot.role || "copilot",
     base: pilot.base || "",
     unit: pilot.unit || "",
@@ -264,7 +265,13 @@ function EditVisao({ pilot, expiries, onSaved }) {
     <form onSubmit={submit} className="space-y-4">
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <Field label="Trigrama">
-          <input className={`${inputCls} opacity-70`} value={pilot.trigrama || generateTrigrama(pilot.full_name)} readOnly title="Gerado automaticamente a partir do nome" />
+          <input
+            className={`${inputCls} uppercase tracking-widest`}
+            value={f.trigrama}
+            onChange={(e) => setF((p) => ({ ...p, trigrama: e.target.value.toUpperCase().slice(0, 4) }))}
+            maxLength={4}
+            placeholder="Ex.: RMS"
+          />
         </Field>
         <Field label="Função principal">
           <select className={inputCls} value={f.role} onChange={set("role")}>

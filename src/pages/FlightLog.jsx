@@ -5,6 +5,7 @@ import { can } from "@/lib/accessControl";
 import BackToDashboard from "@/components/BackToDashboard";
 import { Plus, X, Plane, Clock, Search, Trash2, Edit3 } from "lucide-react";
 import { useProfile } from "@/lib/ProfileContext";
+import { generateTrigrama } from "@/lib/pilotUtils";
 
 const FLIGHT_TYPE_LABELS = {
   private: "Privado", instruction: "Instrução", charter: "Táxi aéreo",
@@ -73,6 +74,7 @@ export default function FlightLog() {
   const { profileFilter, profileValue } = useProfile();
   const [flights, setFlights] = useState(null);
   const [aircraft, setAircraft] = useState([]);
+  const [pilots, setPilots] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -82,12 +84,14 @@ export default function FlightLog() {
   const canCreate = can(user, "diario_bordo", "criar");
 
   const load = async () => {
-    const [f, a] = await Promise.all([
+    const [f, a, p] = await Promise.all([
       base44.entities.FlightLog.filter(profileFilter, { sort: "-date", limit: 500 }).then(r => r.items).catch(() => []),
       base44.entities.Aircraft.filter(profileFilter).catch(() => []),
+      base44.entities.Pilot.list({ limit: 500 }).then(r => r.items || r).catch(() => []),
     ]);
     setFlights(f);
     setAircraft(a);
+    setPilots(p);
   };
 
   useEffect(() => { load(); }, [profileFilter]);
@@ -292,6 +296,7 @@ export default function FlightLog() {
         <FlightForm
           form={form}
           aircraft={aircraft}
+          pilots={pilots}
           editing={editing}
           saving={saving}
           onField={onField}
@@ -325,7 +330,7 @@ export default function FlightLog() {
   );
 }
 
-function FlightForm({ form, aircraft, editing, saving, onField, onClose, onSubmit }) {
+function FlightForm({ form, aircraft, pilots, editing, saving, onField, onClose, onSubmit }) {
   const [error, setError] = useState("");
 
   const total = toInt(form.flight_time_minutes);
@@ -424,7 +429,7 @@ function FlightForm({ form, aircraft, editing, saving, onField, onClose, onSubmi
               </select>
             </Field>
             <Field label="Piloto *">
-              <input required value={form.pilot_name} onChange={(e) => onField("pilot_name", e.target.value)} className={inputCls} placeholder="Nome do piloto" />
+              <PilotSelect value={form.pilot_name} onChange={(v) => onField("pilot_name", v)} pilots={pilots} required />
             </Field>
             <Field label="Função a bordo do piloto *">
               <select required value={form.pilot_role} onChange={(e) => onField("pilot_role", e.target.value)} className={inputCls}>
@@ -435,7 +440,7 @@ function FlightForm({ form, aircraft, editing, saving, onField, onClose, onSubmi
               </select>
             </Field>
             <Field label="Copiloto">
-              <input value={form.copilot_name} onChange={(e) => onField("copilot_name", e.target.value)} className={inputCls} placeholder="Opcional" />
+              <PilotSelect value={form.copilot_name} onChange={(v) => onField("copilot_name", v)} pilots={pilots} />
             </Field>
             <Field label={hasCopilot ? "Função a bordo do copiloto *" : "Função a bordo do copiloto"}>
               <select value={form.copilot_role} onChange={(e) => onField("copilot_role", e.target.value)} className={inputCls} required={hasCopilot}>
@@ -567,5 +572,44 @@ function Field({ label, children }) {
       <span className="block text-xs font-medium text-slate-600 mb-1.5">{label}</span>
       {children}
     </label>
+  );
+}
+
+function PilotSelect({ value, onChange, pilots, required }) {
+  const registered = (pilots || []).some((p) => p.full_name === value);
+  const [manual, setManual] = useState(!!value && !registered);
+  const selectValue = manual ? "__other__" : (value || "");
+  return (
+    <div className="space-y-2">
+      <select
+        value={selectValue}
+        onChange={(e) => {
+          if (e.target.value === "__other__") { setManual(true); onChange(""); }
+          else { setManual(false); onChange(e.target.value); }
+        }}
+        className={inputCls}
+        required={required && !manual}
+      >
+        <option value="">Selecione…</option>
+        {(pilots || []).map((p) => {
+          const tri = p.trigrama || generateTrigrama(p.full_name);
+          return (
+            <option key={p.id} value={p.full_name}>
+              {p.full_name}{tri ? ` — ${tri}` : ""}
+            </option>
+          );
+        })}
+        <option value="__other__">Outro (digitar nome)</option>
+      </select>
+      {manual && (
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={inputCls}
+          placeholder="Nome do piloto"
+          required={required}
+        />
+      )}
+    </div>
   );
 }

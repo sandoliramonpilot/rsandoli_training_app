@@ -5,7 +5,7 @@ import { QRH_CATEGORIES } from "@/lib/qrhData";
 import AlertsPanel from "@/components/dashboard/AlertsPanel";
 import AvisosPanel from "@/components/dashboard/AvisosPanel";
 import AvionicsProgressPanel from "@/components/academy/AvionicsProgressPanel";
-import { Plane, BookOpen, Clock, TrendingUp, AlertTriangle, Plus, CheckCircle2, Wrench, Siren, Library, GraduationCap, ChevronRight, Award, ClipboardCheck, Users, HeartPulse, Gauge, Megaphone, CalendarDays } from "lucide-react";
+import { Plane, BookOpen, Clock, TrendingUp, AlertTriangle, Plus, CheckCircle2, Wrench, Siren, Library, GraduationCap, ChevronRight, Award, ClipboardCheck, Users, HeartPulse, Gauge, Megaphone, CalendarDays, Globe, ExternalLink } from "lucide-react";
 import { useProfile } from "@/lib/ProfileContext";
 import { libraryProfileFilter } from "@/lib/aircraftProfile";
 import { collectExpiries } from "@/lib/oatUtils";
@@ -105,10 +105,21 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-xs uppercase tracking-widest text-amber-500 font-semibold">Painel do Piloto</p>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mt-1 bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">Controles e indicações</h1>
-        <p className="text-slate-400 mt-2 text-sm">Sistema integrado de treinamento, procedimentos e consulta operacional para helicópteros.</p>
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-amber-500 font-semibold">Painel do Piloto</p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mt-1 bg-gradient-to-r from-amber-300 to-amber-500 bg-clip-text text-transparent">Controles e indicações</h1>
+          <p className="text-slate-400 mt-2 text-sm">Sistema integrado de treinamento, procedimentos e consulta operacional para helicópteros.</p>
+        </div>
+        <a
+          href="https://rsandolipilot.com.br"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[#1A1D25] border border-slate-700/60 text-slate-200 hover:border-amber-500/40 hover:text-amber-300 transition-colors"
+        >
+          <Globe className="w-4 h-4 text-amber-400" /> rsandolipilot.com.br
+          <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+        </a>
       </header>
 
       <AlertsPanel />
